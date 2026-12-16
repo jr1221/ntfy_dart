@@ -44,10 +44,12 @@ class NtfyClient {
   }
 
   /// Subscribe to a stream via GET.  Will emit [MessageResponse]s as they are published.
+  /// Pass [authorization] (e.g. `Bearer <token>`) for servers that require authentication.
   Future<Stream<MessageResponse>> getMessageStream(List<String> topics,
-      {FilterOptions? filters}) async {
-    final streamResponse = await _client.send(http.Request(
-        'GET', _constructListenURL(topics: topics, filters: filters)));
+      {FilterOptions? filters, String? authorization}) async {
+    final streamResponse = await _client.send(_listenRequest(
+        _constructListenURL(topics: topics, filters: filters),
+        authorization: authorization));
 
     return streamResponse.stream.toStringStream().map<MessageResponse>((event) {
       try {
@@ -64,26 +66,31 @@ class NtfyClient {
   }
 
   /// Not recommended:  will emit messages as strings, will also emit blank lines for keepalive
+  /// Pass [authorization] (e.g. `Bearer <token>`) for servers that require authentication.
   Future<Stream<String>> getRawStream(List<String> topics,
-      {FilterOptions? filters}) async {
-    final streamResponse = await _client.send(http.Request('GET',
-        _constructListenURL(topics: topics, filters: filters, useRaw: true)));
+      {FilterOptions? filters, String? authorization}) async {
+    final streamResponse = await _client.send(_listenRequest(
+        _constructListenURL(topics: topics, filters: filters, useRaw: true),
+        authorization: authorization));
 
     return streamResponse.stream.toStringStream();
   }
 
   /// Poll for messages rather than keeping a connection open, optionally limit how old messages can be and show scheduled messages
+  /// Pass [authorization] (e.g. `Bearer <token>`) for servers that require authentication.
   Future<List<MessageResponse>> pollMessages(List<String> topics,
-      {DateTime? since, bool scheduled = false, FilterOptions? filters}) async {
-    final streamResponse = await _client.send(http.Request(
-        'GET',
+      {DateTime? since,
+      bool scheduled = false,
+      FilterOptions? filters,
+      String? authorization}) async {
+    final streamResponse = await _client.send(_listenRequest(
         _constructListenURL(
             topics: topics,
             since: since,
             scheduled: scheduled,
             filters: filters,
-            poll: true)));
-
+            poll: true),
+        authorization: authorization));
     final response = await streamResponse.stream.bytesToString();
 
     // split response by open brace before id, and remove empty lines
@@ -104,6 +111,16 @@ class NtfyClient {
         }
       }
     }).toList();
+  }
+
+  /// Builds a listen request, adding the [authorization] header when given
+  /// (e.g. `Bearer <token>` or `Basic <base64 credentials>`)
+  http.Request _listenRequest(Uri url, {String? authorization}) {
+    final request = http.Request('GET', url);
+    if (authorization != null) {
+      request.headers['Authorization'] = authorization;
+    }
+    return request;
   }
 
   /// Constructs URL for filters and other listening parameters in JSON format
