@@ -6,18 +6,23 @@ import 'shared_model.dart';
 
 part 'publishable_message.g.dart';
 
-@JsonSerializable(includeIfNull: false, createFactory: false)
+@JsonSerializable(
+    includeIfNull: false, createFactory: false, ignoreUnannotated: true)
 class PublishableMessage extends Equatable {
   /// Target topic name
+  @JsonKey()
   final String topic;
 
   /// 	Message body; set to triggered if empty or not passed
+  @JsonKey()
   final String? message;
 
   /// [Message title](https://ntfy.sh/docs/publish/#message-title)
+  @JsonKey()
   final String? title;
 
   /// File name of the attachment
+  @JsonKey()
   final String? filename;
 
   /// Timestamp for delayed delivery
@@ -25,29 +30,38 @@ class PublishableMessage extends Equatable {
   final DateTime? delay;
 
   /// E-mail address for e-mail notifications
+  @JsonKey()
   final String? email;
 
   ///Phone number to use for [voice call](https://docs.ntfy.sh/publish/#phone-calls)
+  @JsonKey()
   final String? call;
 
   /// List of [tags](https://ntfy.sh/docs/publish/#tags-emojis) that may or not map to emojis
+  @JsonKey()
   final List<String>? tags;
 
   /// [Message priority](https://ntfy.sh/docs/publish/#message-priority)
+  @JsonKey()
   final PriorityLevels? priority;
 
   /// Custom [user action buttons](https://ntfy.sh/docs/publish/#action-buttons) for notifications
+  @JsonKey()
   final List<Action>? actions;
 
   /// Website opened when notification is [clicked](https://ntfy.sh/docs/publish/#click-action)
+  @JsonKey()
   final Uri? click;
 
   /// URL of an attachment, see [attach via URL](https://ntfy.sh/docs/publish/#attach-file-from-url)
+  @JsonKey()
   final Uri? attach;
 
   /// [Icon](https://ntfy.sh/docs/publish/#icons)
+  @JsonKey()
   final Uri? icon;
 
+  @JsonKey()
   final String? authorization;
 
   /// [Message caching](https://ntfy.sh/docs/publish/#message-caching)
